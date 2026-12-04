@@ -1,25 +1,98 @@
 ---
 title: "BBD Metagenome: Assembly"
-author: "Your Name"
+author: "Giuliana Ponce"
 date: "`r Sys.Date()`"
 output:
   github_document:
     html_preview: false
 ---
 
-```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE)
-# Bash chunks are a record of commands you ran in the Terminal. Knitting shows
-# them but doesn't run them again.
-knitr::opts_hooks$set(engine = function(options) {
-  if (options$engine == "bash") options$eval <- FALSE
-  options
-})
+### **Objective**
+
+The aim of this step was to assemble the Nanopore reads obtained from black band disease (BBD) lesions in the coral *Acropora hyacinthus* at Orpheus Island. The reads were combined into longer sequences called contigs. Since BBD lesions contain a mixture of different microorganisms, I used Flye in metagenome mode (`--meta`), which is suitable for working with mixed microbial samples. I also used `--nano-hq` because the data consisted of high-quality Nanopore reads. All commands for this step were run inside the flye/ folder.
+
+### **Methods**
+
+#### 1. Link the read data
+
+First, I created a symbolic link to the original read file. This allowed me to access the data from my project folder without having to copy the large FASTQ file.
+
+```{bash, eval=FALSE}
+
+cd ~/bbd-metagenome/flye
+ln -s /pvol/data/metagenome_assembly/bbd_0.1.fastq.gz .
+
 ```
 
-<!--
-Explain what this step does and why, and copy each command you ran into a
-bash chunk. R chunks run from the top of the repository.
--->
+#### 2. Create the Slurm script
 
-Assembly of the BBD nanopore reads with Flye. Commands for this step were run in `flye/`.
+The assembly process requires a considerable amount of time and memory, so I created a Slurm script called `run_flye_bbd.sh` to run it on the server. The script requested 720 minutes, 12 CPUs and 20 GB of memory.
+
+```{bash, eval=FALSE}
+#!/bin/bash
+#SBATCH --time=720
+#SBATCH --cpus-per-task=12 --mem=20gb
+
+echo "Starting flye bbd in $(pwd) at $(date)"
+
+flye --nano-hq bbd_0.1.fastq.gz --threads 12 --out-dir bbd --meta
+
+echo "Finished flye bbd in $(pwd) at $(date)"
+```
+
+#### 3. Run and monitor the job
+
+I submitted the script using sbatch and checked its progress with squeue.
+
+```{bash, eval=FALSE}
+sbatch run_flye_bbd.sh
+squeue
+```
+
+The `squeue` command shows the jobs running on the server. When the status (`ST`) is `R`, it means the job is running. A Slurm output file (`slurm-559.out` in this case) is also created in the folder to record the process.
+
+### Checking that the assembly worked
+
+Although the last line of the Slurm log says "Finished flye bbd", this does not necessarily mean that Flye completed successfully, as this message is printed even if the program encounters an error. Therefore, I checked the job status using `sacct` and also made sure that the assembly output file had been created.
+
+```{bash, eval=FALSE}
+sacct -j 559 --format=JobID,State,MaxRSS,Elapsed
+ls -l bbd/assembly.fasta
+```
+
+Job 559 (`run_flye_bbd.sh`) finished with the status **COMPLETED** and took 54 minutes and 21 seconds (started on 4 November 2026).
+
+The file `assembly.fasta` was successfully created and had a size of approximately 67.9 MB (67,881,513 bytes).
+
+The file `assembly_info.txt` was also created. It contains information about the length and coverage of each contig.
+
+### **Results**
+
+```{r assembly-summary, message=FALSE}
+library(tidyverse)
+
+# assembly_info.txt has one row per contig
+contigs <- read_tsv("flye/bbd/assembly_info.txt", show_col_types = FALSE)
+
+tibble(
+  n_contigs     = nrow(contigs),
+  total_mb      = round(sum(contigs$length) / 1e6, 1),
+  longest_mb    = round(max(contigs$length) / 1e6, 2),
+  median_length = median(contigs$length)
+)
+```
+
+```{r longest-contigs}
+# The five longest contigs
+contigs |>
+  arrange(desc(length)) |>
+  head(5)
+```
+
+The final assembly contained 7986 contigs, with a total length of 66.7 Mb. The longest one was contig_120, with a length of 4,706,700 bp (approximately 4.7 Mb). A contig of this size could potentially represent almost a complete genome of one microorganism. I will investigate this further using CheckM in the next step.
+
+### What did I learn?
+
+I learned that a job showing COMPLETED does not always mean that the program itself worked correctly. It is also important to check the log file, how long the job took and whether the expected output files were created.
+
+One thing I found useful was learning how to run Flye through a Slurm script instead of running it directly. This also helped me understand how to check whether a job had finished correctly.
