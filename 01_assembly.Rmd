@@ -60,7 +60,7 @@ sacct -j 559 --format=JobID,State,MaxRSS,Elapsed
 ls -l bbd/assembly.fasta
 ```
 
-Job 559 (`run_flye_bbd.sh`) finished with the status **COMPLETED** and took 54 minutes and 21 seconds (started on 4 November 2026).
+Job 559 (`run_flye_bbd.sh`) finished with the status **COMPLETED** and took 54 minutes and 21 seconds .
 
 The file `assembly.fasta` was successfully created and had a size of approximately 67.9 MB (67,881,513 bytes).
 
