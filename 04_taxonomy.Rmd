@@ -1,5 +1,13 @@
 ---
 title: "BBD Metagenome: Taxonomy"
+author: "Giuliana Ponce"
+date: "`r Sys.Date()`"
+output:
+  github_document:
+    html_preview: false
+---
+---
+title: "BBD Metagenome: Taxonomic Classification"
 author: "Your Name"
 date: "`r Sys.Date()`"
 output:
@@ -7,19 +15,103 @@ output:
     html_preview: false
 ---
 
-```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE)
-# Bash chunks are a record of commands you ran in the Terminal. Knitting shows
-# them but doesn't run them again.
-knitr::opts_hooks$set(engine = function(options) {
-  if (options$engine == "bash") options$eval <- FALSE
-  options
-})
+### **Objective**
+
+In this step, I used `GTDB-Tk` to assign taxonomic classifications to the selected bins from the previous step. This helps identify which microorganisms are present in the black band disease (BBD) microbial community.
+
+### **Methods**
+
+#### 1. Access the gtdbtk folder
+
+First, I moved into the `gtdbtk/` folder inside my project.
+
+```{bash, eval=FALSE}
+cd ~/bbd-metagenome/gtdbtk
 ```
 
-<!--
-Explain what this step does and why, and copy each command you ran into a
-bash chunk. R chunks run from the top of the repository.
--->
+#### 2. Copy the selected bins into the genomes folder
 
-Taxonomic classification of the most complete bins with GTDB-Tk. Commands for this step were run in `gtdbtk/`.
+The `genomes/` folder is where I stored copies of the bins selected in Step 5. I used a `while` loop to go through the list of bin IDs saved in `bbd_topbins.txt`.
+
+First, I tested the loop by printing each bin ID:
+
+```{bash, eval=FALSE}
+while read bin; do echo $bin; done < ../checkm/bbd_topbins.txt
+```
+
+Then, I added the path to the corresponding bin files to check that the file paths were correct:
+
+```{bash, eval=FALSE}
+while read bin; do echo "../metabat/bins_bbd/${bin}.fa"; done < ../checkm/bbd_topbins.txt
+```
+
+Finally, I used `cp` inside the loop to copy each selected bin into the `genomes/` folder:
+
+```{bash, eval=FALSE}
+while read bin; do cp "../metabat/bins_bbd/${bin}.fa" genomes; done < ../checkm/bbd_topbins.txt
+```
+
+I checked that all the files had been copied successfully by listing the contents of the `genomes/` folder:
+
+```{bash, eval=FALSE}
+ls genomes
+```
+
+#### 3. Create the Slurm script
+
+Since `GTDB-Tk` requires considerable computing resources, I created a `Slurm script` called `run_gtdbtk.sh` to run the classification workflow.
+
+The script requested a maximum of 120 minutes, 2 CPUs and 56 GB of memory. I also used an `Apptainer container` to run `GTDB-Tk` with access to the reference database.
+
+```{bash, eval=FALSE}
+#!/bin/bash
+#SBATCH --time=120
+#SBATCH --cpus-per-task=2 --mem=56gb
+
+echo "Starting gtdbtk in $(pwd) at $(date)"
+
+shopt -s expand_aliases
+alias gtdbtk='apptainer run -B /pvol:/pvol,/pvol/data/mg/gtdbtkdata/release207_v2/:/refdata /pvol/data/sif/gtdbtk.sif'
+
+gtdbtk classify_wf -x fa --cpus 2 --genome_dir genomes --out_dir out --skip_ani_screen
+
+echo "Finished gtdbtk in $(pwd) at $(date)"
+```
+
+#### 4. Submit the job
+
+I submitted the script using `sbatch`:
+
+```{bash, eval=FALSE}
+sbatch run_gtdbtk.sh
+```
+
+#### 5. Check the results
+
+After the job finished, I checked whether `GTDB-Tk` had generated the classification summary file:
+
+```{bash, eval=FALSE}
+ls -l out/gtdbtk.bac120.summary.tsv
+```
+
+If the file was not generated, I needed to check the job status and memory usage using `sacct`, as I had done in the previous steps.
+
+Once the summary file was available, I copied it from the `out/` folder into the main `gtdbtk/` directory:
+
+```{bash, eval=FALSE}
+cp out/gtdbtk.bac120.summary.tsv .
+```
+
+This allowed me to include the summary file in my GitHub repository, since the contents of the `out/` folder are ignored by Git.
+
+### **Results**
+
+`GTDB-Tk` generates a summary file called `gtdbtk.bac120.summary.tsv`, which contains the taxonomic classifications assigned to the selected bins.
+
+The summary file was copied into the main `gtdbtk/` folder so it could be included in the project repository.
+
+### **What did I learn?**
+
+This step helped me understand how to use `GTDB-Tk` to assign taxonomic classifications to metagenomic bins.
+
+I also learned how to use a `while` loop to process multiple files automatically instead of copying each bin individually, and how to run a computationally intensive classification workflow using a `Slurm` job.
