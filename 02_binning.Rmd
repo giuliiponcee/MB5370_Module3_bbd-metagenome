@@ -40,7 +40,7 @@ cat depths_bbd.txt | awk '{print $1}' | xargs samtools faidx ../flye/bbd/assembl
 
 #### 4. Run MetaBAT2
 
-Finally, I ran `MetaBAT2` using the reordered assembly and the depth information file. The program used these files to group the contigs into bins. I also specified a seed of 5 to make the analysis reproducible in case I needed to run it again.. The output files were saved in the `bins_bbd/` folder with the prefix metabat.
+Finally, I ran `MetaBAT2` using the reordered assembly and the depth information file. The program used these files to group the contigs into bins. I also specified a seed of 5 to make the analysis reproducible in case I needed to run it again. The output files were saved in the `bins_bbd/` folder with the prefix metabat.
 
 ```{bash,eval=FALSE}
 metabat2 -i assembly_bbd_ordered.fasta -a depths_bbd.txt --cvExt -o bins_bbd/metabat --seed 5
@@ -54,4 +54,4 @@ MetaBAT2 used the assembly and depth information to group contigs into different
 
 This step helped me understand how the assembled contigs can be grouped into different bins instead of analysing them all together.
 
-One important part was preparing the depth information and making sure the contigs were in the correct order before running MetaBAT2
+One important part was preparing the depth information and making sure the contigs were in the correct order before running `MetaBAT2`
