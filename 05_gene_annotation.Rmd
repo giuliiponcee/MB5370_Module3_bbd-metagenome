@@ -7,19 +7,95 @@ output:
     html_preview: false
 ---
 
-```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE)
-# Bash chunks are a record of commands you ran in the Terminal. Knitting shows
-# them but doesn't run them again.
-knitr::opts_hooks$set(engine = function(options) {
-  if (options$engine == "bash") options$eval <- FALSE
-  options
-})
+
+### **Objective**
+
+The aim of this step was to identify genes within the selected BBD metagenome bins and assign putative functions to them. Prokka was used to identify gene sequences and compare them with known genes to predict their possible functions. This information will be useful to improve our understanding of the metabolic processes occurring within the black band disease (BBD) microbial mat.
+
+### **Methods**
+
+#### 1. Access the Prokka working directory
+
+First, I changed to the `prokka/` directory, where all gene annotation analyses and output files would be stored.
+
+```{bash, eval=FALSE}
+cd ~/bbd-metagenome/prokka
 ```
 
-<!--
-Explain what this step does and why, and copy each command you ran into a
-bash chunk. R chunks run from the top of the repository.
--->
+#### 2. Select a bin for the initial test
 
-Gene prediction and annotation of the most complete bins with Prokka. Commands for this step were run in `prokka/`.
+Before running Prokka on all selected bins, I checked the list of bins selected in Step 5 of the workbook.
+
+```{bash, eval=FALSE}
+cat ../checkm/bbd_topbins.txt
+```
+
+I selected `metabat.38` for the initial test. This bin was included in the list of selected bins based on its CheckM completeness results.
+
+#### 3. Test Prokka on one bin
+
+I then,  first ran Prokka on the selected bin to test the gene annotation process.
+
+```{bash, eval=FALSE}
+bin=metabat.38
+prokka --cpus 2 --outdir $bin --prefix $bin ../metabat/bins_bbd/${bin}.fa
+```
+
+The `--cpus 2` option limited the analysis to two CPUs. The `--outdir` option specified the output directory, while `--prefix` defined the names of the output files.
+
+#### 4. Check the output files
+
+After Prokka finished, I listed the contents of the output directory.
+
+```{bash, eval=FALSE}
+ls metabat.38
+```
+
+Prokka generated several output files containing different types of information about the annotated genes. The most important file for this analysis was `metabat.38.tsv`, which contains the gene names and their predicted functions, when available.
+
+#### 5. Prepare the Slurm script
+
+After successfully testing Prokka on one bin, I created a Slurm script called `run_prokka.sh` to run the annotation process on all 15 selected bins.
+
+The script was saved in the `prokka/` directory and contained the following commands:
+
+```{bash, eval=FALSE}
+#!/bin/bash
+#SBATCH --time=90
+#SBATCH --cpus-per-task=2 --mem=2gb
+
+echo "Starting prokka in $(pwd) at $(date)"
+
+shopt -s expand_aliases
+alias prokka='apptainer run -B /pvol/:/pvol /pvol/data/sif/prokka.sif prokka'
+
+while read bin;do
+  prokka --cpus 2 --outdir $bin --prefix $bin "../metabat/bins_bbd/${bin}.fa";
+done < ../checkm/bbd_topbins.txt
+
+echo "Finished prokka in $(pwd) at $(date)"
+```
+
+The `while` loop reads each bin name from `bbd_topbins.txt` and runs Prokka on its corresponding FASTA file. This allowed the annotation process to be repeated automatically for all selected bins.
+
+#### 6. Submit the job
+
+I submitted the script to the Slurm cluster using:
+
+```{bash, eval=FALSE}
+sbatch run_prokka.sh
+```
+
+The bin `metabat.38` had already been annotated during the initial test. Therefore, when the script reached this bin, Prokka was expected to skip it because its output directory already existed. This did not prevent the remaining bins from being processed.
+
+### **Results**
+
+Prokka was first tested successfully on `metabat.38`, generating several output files, including the `.tsv` file containing gene annotations.
+
+The Slurm script was then submitted to run Prokka on all selected bins. The final results will include gene annotation files for the bins that were processed successfully.
+
+## What did I learn?
+
+This step introduced me to gene annotation using Prokka. I learned how Prokka identifies genes within assembled metagenomic bins and uses comparisons with known genes to assign putative functions.
+
+I also learned how to automate the annotation of multiple bins using a Bash `while` loop and submit the analysis to a Slurm cluster. The resulting gene annotations will be useful for investigating the metabolic capabilities of the microorganisms present in the BBD microbial mat.
