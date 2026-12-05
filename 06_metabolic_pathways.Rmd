@@ -1,25 +1,113 @@
 ---
 title: "BBD Metagenome: Metabolic Pathways"
-author: "Your Name"
+author: "Giuliana Ponce"
 date: "`r Sys.Date()`"
 output:
   github_document:
     html_preview: false
 ---
 
-```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE)
-# Bash chunks are a record of commands you ran in the Terminal. Knitting shows
-# them but doesn't run them again.
-knitr::opts_hooks$set(engine = function(options) {
-  if (options$engine == "bash") options$eval <- FALSE
-  options
-})
+### **Objective**
+
+The aim of this step was to identify potential metabolic pathways in the selected genome bins using MinPath. This tool uses gene annotations from Prokka to infer the minimum set of biological pathways that can explain the genes detected in each bin.
+
+Based on the general model of black band disease (BBD) described by Sato et al. (2017), cyanobacteria are expected to be the main organisms involved in photosynthesis. We also expect to find microorganisms capable of reducing oxidised sulfur compounds.
+
+### **Methods**
+
+First, I moved into the `minpath` directory:
+
+```{bash, eval=FALSE}
+cd ~/bbd-metagenome/minpath
 ```
 
-<!--
-Explain what this step does and why, and copy each command you ran into a
-bash chunk. R chunks run from the top of the repository.
--->
+MinPath requires an input file containing the gene identifier and its Enzyme Commission (EC) number. These were extracted from the Prokka `.tsv` annotation files. I used column 1 for the gene identifier and column 5 for the EC number, keeping only genes with an EC annotation and removing the header.
 
-Metabolic pathways inferred from the Prokka annotations with MinPath. Commands for this step were run in `minpath/`.
+I generated an `.ec` input file for each selected bin
+
+```{bash, eval=FALSE}
+while read bin; do
+  cat ../prokka/$bin/${bin}.tsv | awk -F '\t' '$5{printf("%s\t%s\n", $1,$5)}' | grep -v '^locus' > ${bin}.ec
+done < ../checkm/bbd_topbins.txt
+```
+
+Once the input files were prepared, MinPath was run on each bin to generate a pathway report (`.ec.report`) and a detailed output file (`.ec.details`).
+
+```{bash, eval=FALSE}
+while read bin; do
+  minpath -ec ${bin}.ec -report ${bin}.ec.report -details ${bin}.ec.details
+done < ../checkm/bbd_topbins.txt
+```
+
+To investigate the metabolic potential of the bins, I focused on two pathways: photosynthesis light reactions (`PWY-101`) and the superpathway of tetrathionate reduction (`PWY-5360`). I searched for both pathway identifiers across all MinPath reports using `grep`.
+
+```{bash, eval=FALSE}
+grep 'PWY-101' *.ec.report
+grep 'PWY-5360' *.ec.report
+```
+
+The MinPath reports were interpreted using the following columns:
+
+- `naive`: indicates whether at least one gene family associated with the pathway was detected.
+- `minpath`: indicates whether the pathway was retained in MinPath's minimal pathway set.
+- `fam0`: total number of gene families associated with the pathway.
+- `fam-found`: number of gene families detected in the bin.
+
+Finally, I cross-referenced the bins containing these pathways with their taxonomic classifications from GTDB-Tk.
+
+```{bash, eval=FALSE}
+grep -E 'contig_120|metabat.26|metabat.31|metabat.38|metabat.60' ../gtdbtk/gtdbtk.bac120.summary.tsv
+grep 'metabat.27' ../gtdbtk/gtdbtk.bac120.summary.tsv
+```
+
+### **Results**
+
+#### Photosynthesis light reactions (PWY-101)
+
+At least one gene family associated with the photosynthesis light reactions pathway was detected in five bins.
+
+The number of gene families detected varied between bins. `metabat.38` contained all four gene families associated with this pathway (`fam-found 4`, `fam0 4`), and MinPath retained the pathway (`minpath 1`). In comparison, the other four bins contained only one of the four gene families. MinPath retained the pathway in `metabat.26`, but not in `contig_120`, `metabat.31` or `metabat.60`.
+
+GTDB-Tk classified `metabat.38` as *Roseofilum reptotaenium_A*, belonging to the phylum Cyanobacteria, order Cyanobacteriales and family Desertifilaceae. The other bins belonged to different bacterial groups, including Bacteroidota, Firmicutes_A and Desulfobacterota.
+
+#### Superpathway of tetrathionate reduction (PWY-5360)
+
+The superpathway of tetrathionate reduction was detected in only one bin, `metabat.27`.
+
+GTDB-Tk classified this bin as *Halarcobacter*, belonging to the phylum Campylobacterota, order Campylobacterales and family Arcobacteraceae.
+
+However, only one of the three gene families associated with this pathway was detected (`fam-found 1`, `fam0 3`), and MinPath did not retain the pathway (`minpath 0`). This indicates limited evidence for the presence of the complete pathway.
+
+### **Questions**
+
+##### Question 4.1: 
+
+**How many bins contain at least one gene from this pathway?**
+
+Five bins contained at least one gene family associated with photosynthesis light reactions: `contig_120`, `metabat.26`, `metabat.31`, `metabat.38` and `metabat.60`.
+
+**Which bin has all of the genes (i.e. a complete pathway)?**
+
+`metabat.38` was the only bin containing all four gene families associated with the pathway (`fam-found 4`, `fam0 4`).
+
+**For which bins does MinPath keep the pathway (`minpath 1`)?**
+
+MinPath retained the pathway in `metabat.26` and `metabat.38`. However, only `metabat.38` contained all four gene families. Therefore, the result for `metabat.26` does not indicate that the complete pathway is present.
+
+### Question 4.2
+
+**How many bins contain the pathway PWY-5360?**
+
+Only one bin, `metabat.27`, contained at least one gene family associated with this pathway.
+
+**What order do these bins belong to? Are they in the same family?**
+
+The bin was classified within the order Campylobacterales and family Arcobacteraceae. Since only one bin was detected, it is not possible to compare whether multiple bins belong to the same family.
+
+**How strong is the evidence that these bins really have this pathway?**
+
+The evidence is weak. Only one of the three gene families associated with the pathway was detected (`fam-found 1`, `fam0 3`), and MinPath did not retain the pathway (`minpath 0`). Therefore, the results do not provide strong evidence that the complete tetrathionate reduction pathway is present in this bin.
+
+#### What did I learn?
+
+In this step, I learned how to use MinPath to infer potential metabolic pathways from gene annotations produced by Prokka. I also learned how to extract EC numbers from annotation files and use them as input for pathway analysis.
