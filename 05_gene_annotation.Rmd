@@ -94,7 +94,7 @@ Prokka was first tested successfully on `metabat.38`, generating several output 
 
 The Slurm script was then submitted to run Prokka on all selected bins. The final results will include gene annotation files for the bins that were processed successfully.
 
-## What did I learn?
+### What did I learn?
 
 This step introduced me to gene annotation using Prokka. I learned how Prokka identifies genes within assembled metagenomic bins and uses comparisons with known genes to assign putative functions.
 

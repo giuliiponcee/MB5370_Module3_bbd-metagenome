@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Your Name">
+<meta name="dcterms.date" content="2026-12-06">
+
+<title>BBD Metagenome: Taxonomic Classification</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="index_files/libs/clipboard/clipboard.min.js"></script>
+<script src="index_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="index_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="index_files/libs/quarto-html/popper.min.js"></script>
+<script src="index_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="index_files/libs/quarto-html/anchor.min.js"></script>
+<link href="index_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="index_files/libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="index_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="index_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="index_files/libs/bootstrap/bootstrap-284bd3805f119353245e19cf4d4bed44.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<style>html{ scroll-behavior: smooth; }</style>
+
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article toc-left">
+<div id="quarto-sidebar-toc-left" class="sidebar toc-left">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Contents</h2>
+   
+  <ul>
+  <li><a href="#background" id="toc-background" class="nav-link active" data-scroll-target="#background">Background</a></li>
+  <li><a href="#analyses" id="toc-analyses" class="nav-link" data-scroll-target="#analyses">Analyses</a>
+  <ul class="collapse">
+  <li><a href="#assembly" id="toc-assembly" class="nav-link" data-scroll-target="#assembly">1. Assembly</a>
+  <ul class="collapse">
+  <li><a href="#objective" id="toc-objective" class="nav-link" data-scroll-target="#objective"><strong>Objective</strong></a></li>
+  <li><a href="#methods" id="toc-methods" class="nav-link" data-scroll-target="#methods"><strong>Methods</strong></a></li>
+  <li><a href="#checking-that-the-assembly-worked" id="toc-checking-that-the-assembly-worked" class="nav-link" data-scroll-target="#checking-that-the-assembly-worked">Checking that the assembly worked</a></li>
+  <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results"><strong>Results</strong></a></li>
+  <li><a href="#what-did-i-learn" id="toc-what-did-i-learn" class="nav-link" data-scroll-target="#what-did-i-learn">What did I learn?</a></li>
+  </ul></li>
+  <li><a href="#binning" id="toc-binning" class="nav-link" data-scroll-target="#binning">2. Binning</a>
+  <ul class="collapse">
+  <li><a href="#objective-1" id="toc-objective-1" class="nav-link" data-scroll-target="#objective-1"><strong>Objective</strong></a></li>
+  <li><a href="#methods-1" id="toc-methods-1" class="nav-link" data-scroll-target="#methods-1"><strong>Methods</strong></a></li>
+  <li><a href="#results-1" id="toc-results-1" class="nav-link" data-scroll-target="#results-1"><strong>Results</strong></a></li>
+  <li><a href="#what-did-i-learn-1" id="toc-what-did-i-learn-1" class="nav-link" data-scroll-target="#what-did-i-learn-1">What did I learn?</a></li>
+  </ul></li>
+  <li><a href="#bin-quality" id="toc-bin-quality" class="nav-link" data-scroll-target="#bin-quality">3. Bin quality</a>
+  <ul class="collapse">
+  <li><a href="#objective-2" id="toc-objective-2" class="nav-link" data-scroll-target="#objective-2"><strong>Objective</strong></a></li>
+  <li><a href="#methods-2" id="toc-methods-2" class="nav-link" data-scroll-target="#methods-2"><strong>Methods</strong></a></li>
+  <li><a href="#results-2" id="toc-results-2" class="nav-link" data-scroll-target="#results-2"><strong>Results</strong></a></li>
+  <li><a href="#what-did-i-learn-2" id="toc-what-did-i-learn-2" class="nav-link" data-scroll-target="#what-did-i-learn-2">What did I learn?</a></li>
+  </ul></li>
+  <li><a href="#taxonomy" id="toc-taxonomy" class="nav-link" data-scroll-target="#taxonomy">4. Taxonomy</a>
+  <ul class="collapse">
+  <li><a href="#objective-3" id="toc-objective-3" class="nav-link" data-scroll-target="#objective-3"><strong>Objective</strong></a></li>
+  <li><a href="#methods-3" id="toc-methods-3" class="nav-link" data-scroll-target="#methods-3"><strong>Methods</strong></a></li>
+  <li><a href="#results-3" id="toc-results-3" class="nav-link" data-scroll-target="#results-3"><strong>Results</strong></a></li>
+  <li><a href="#what-did-i-learn-3" id="toc-what-did-i-learn-3" class="nav-link" data-scroll-target="#what-did-i-learn-3"><strong>What did I learn?</strong></a></li>
+  </ul></li>
+  <li><a href="#gene-annotation" id="toc-gene-annotation" class="nav-link" data-scroll-target="#gene-annotation">5. Gene annotation</a>
+  <ul class="collapse">
+  <li><a href="#objective-4" id="toc-objective-4" class="nav-link" data-scroll-target="#objective-4"><strong>Objective</strong></a></li>
+  <li><a href="#methods-4" id="toc-methods-4" class="nav-link" data-scroll-target="#methods-4"><strong>Methods</strong></a></li>
+  <li><a href="#results-4" id="toc-results-4" class="nav-link" data-scroll-target="#results-4"><strong>Results</strong></a></li>
+  <li><a href="#what-did-i-learn-4" id="toc-what-did-i-learn-4" class="nav-link" data-scroll-target="#what-did-i-learn-4">What did I learn?</a></li>
+  </ul></li>
+  <li><a href="#metabolic-pathways" id="toc-metabolic-pathways" class="nav-link" data-scroll-target="#metabolic-pathways">6. Metabolic pathways</a>
+  <ul class="collapse">
+  <li><a href="#objective-5" id="toc-objective-5" class="nav-link" data-scroll-target="#objective-5"><strong>Objective</strong></a></li>
+  <li><a href="#methods-5" id="toc-methods-5" class="nav-link" data-scroll-target="#methods-5"><strong>Methods</strong></a></li>
+  <li><a href="#results-5" id="toc-results-5" class="nav-link" data-scroll-target="#results-5"><strong>Results</strong></a></li>
+  <li><a href="#questions" id="toc-questions" class="nav-link" data-scroll-target="#questions"><strong>Questions</strong></a></li>
+  <li><a href="#question-4.2" id="toc-question-4.2" class="nav-link" data-scroll-target="#question-4.2">Question 4.2</a></li>
+  </ul></li>
+  </ul></li>
+  <li><a href="#results-6" id="toc-results-6" class="nav-link" data-scroll-target="#results-6">Results</a></li>
+  <li><a href="#discussion" id="toc-discussion" class="nav-link" data-scroll-target="#discussion">Discussion</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+</div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+</div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title">BBD Metagenome: Taxonomic Classification</h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Code</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Show All Code</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Hide All Code</a></li><li><hr class="dropdown-divider"></li><li><a id="quarto-view-source" class="dropdown-item" href="javascript:void(0)" role="button">View Source</a></li></ul></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Giuliana Ponce </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">2026-12-06</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="background" class="level1">
+<h1>Background</h1>
+<p>Black band disease (BBD) is a destructive coral disease characterised by a dark microbial mat that progressively migrates across living coral tissue, causing tissue degradation and exposing the underlying skeleton (Den Uyl et al., 2016; Sato et al., 2016). It affects several scleractinian coral species and has been reported across tropical and subtropical reef ecosystems worldwide (Miller &amp; Richardson, 2010; Wada et al., 2023).</p>
+<p>BBD is associated with a complex microbial community, generally dominated by filamentous cyanobacteria such as Roseofilum reptotaenium (Casamatta et al., 2012; Richardson et al., 2009). Other microorganisms, including sulphate-reducing and sulphide-oxidising bacteria, contribute to sulphur cycling within the microbial mat. In particular, the production of hydrogen sulphide by sulphate-reducing bacteria can contribute to coral tissue damage (Sato et al., 2017).</p>
+<p>Metagenomic approaches allow the identification of microorganisms and the investigation of their potential metabolic functions. For this analyses we used long-read sequencing data from a BBD sample collected from <em>Acropora hyacinthus</em> at Orpheus Island to investigate the microbial community and its potential metabolic capabilities through genome assembly, binning, taxonomic classification and functional annotation.</p>
+</section>
+<section id="analyses" class="level1">
+<h1>Analyses</h1>
+<section id="assembly" class="level2">
+<h2 class="anchored" data-anchor-id="assembly">1. Assembly</h2>
+<section id="objective" class="level3">
+<h3 class="anchored" data-anchor-id="objective"><strong>Objective</strong></h3>
+<p>The aim of this step was to assemble the Nanopore reads obtained from black band disease (BBD) lesions in the coral <em>Acropora hyacinthus</em> at Orpheus Island. The reads were combined into longer sequences called contigs. Since BBD lesions contain a mixture of different microorganisms, I used Flye in metagenome mode (<code>--meta</code>), which is suitable for working with mixed microbial samples. I also used <code>--nano-hq</code> because the data consisted of high-quality Nanopore reads. All commands for this step were run inside the flye/ folder.</p>
+</section>
+<section id="methods" class="level3">
+<h3 class="anchored" data-anchor-id="methods"><strong>Methods</strong></h3>
+<section id="link-the-read-data" class="level4">
+<h4 class="anchored" data-anchor-id="link-the-read-data">1. Link the read data</h4>
+<p>First, I created a symbolic link to the original read file. This allowed me to access the data from my project folder without having to copy the large FASTQ file.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bbd-metagenome/flye</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ln</span> <span class="at">-s</span> /pvol/data/metagenome_assembly/bbd_0.1.fastq.gz .</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="create-the-slurm-script" class="level4">
+<h4 class="anchored" data-anchor-id="create-the-slurm-script">2. Create the Slurm script</h4>
+<p>The assembly process requires a considerable amount of time and memory, so I created a Slurm script called <code>run_flye_bbd.sh</code> to run it on the server. The script requested 720 minutes, 12 CPUs and 20 GB of memory.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/bin/bash</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --time=720</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --cpus-per-task=12 --mem=20gb</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"Starting flye bbd in </span><span class="va">$(</span><span class="bu">pwd</span><span class="va">)</span><span class="st"> at </span><span class="va">$(</span><span class="fu">date</span><span class="va">)</span><span class="st">"</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="ex">flye</span> <span class="at">--nano-hq</span> bbd_0.1.fastq.gz <span class="at">--threads</span> 12 <span class="at">--out-dir</span> bbd <span class="at">--meta</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"Finished flye bbd in </span><span class="va">$(</span><span class="bu">pwd</span><span class="va">)</span><span class="st"> at </span><span class="va">$(</span><span class="fu">date</span><span class="va">)</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="run-and-monitor-the-job" class="level4">
+<h4 class="anchored" data-anchor-id="run-and-monitor-the-job">3. Run and monitor the job</h4>
+<p>I submitted the script using sbatch and checked its progress with squeue.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">sbatch</span> run_flye_bbd.sh</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">squeue</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>The <code>squeue</code> command shows the jobs running on the server. When the status (<code>ST</code>) is <code>R</code>, it means the job is running. A Slurm output file (<code>slurm-559.out</code> in this case) is also created in the folder to record the process.</p>
+</section>
+</section>
+<section id="checking-that-the-assembly-worked" class="level3">
+<h3 class="anchored" data-anchor-id="checking-that-the-assembly-worked">Checking that the assembly worked</h3>
+<p>Although the last line of the Slurm log says “Finished flye bbd”, this does not necessarily mean that Flye completed successfully, as this message is printed even if the program encounters an error. Therefore, I checked the job status using <code>sacct</code> and also made sure that the assembly output file had been created.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">sacct</span> <span class="at">-j</span> 559 <span class="at">--format</span><span class="op">=</span>JobID,State,MaxRSS,Elapsed</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-l</span> bbd/assembly.fasta</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Job 559 (<code>run_flye_bbd.sh</code>) finished with the status <strong>COMPLETED</strong> and took 54 minutes and 21 seconds .</p>
+<p>The file <code>assembly.fasta</code> was successfully created and had a size of approximately 67.9 MB (67,881,513 bytes).</p>
+<p>The file <code>assembly_info.txt</code> was also created. It contains information about the length and coverage of each contig.</p>
+</section>
+<section id="results" class="level3">
+<h3 class="anchored" data-anchor-id="results"><strong>Results</strong></h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># assembly_info.txt has one row per contig</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>contigs <span class="ot">&lt;-</span> <span class="fu">read_tsv</span>(<span class="st">"flye/bbd/assembly_info.txt"</span>, <span class="at">show_col_types =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">n_contigs     =</span> <span class="fu">nrow</span>(contigs),</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">total_mb      =</span> <span class="fu">round</span>(<span class="fu">sum</span>(contigs<span class="sc">$</span>length) <span class="sc">/</span> <span class="fl">1e6</span>, <span class="dv">1</span>),</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">longest_mb    =</span> <span class="fu">round</span>(<span class="fu">max</span>(contigs<span class="sc">$</span>length) <span class="sc">/</span> <span class="fl">1e6</span>, <span class="dv">2</span>),</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">median_length =</span> <span class="fu">median</span>(contigs<span class="sc">$</span>length)</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 4
+  n_contigs total_mb longest_mb median_length
+      &lt;int&gt;    &lt;dbl&gt;      &lt;dbl&gt;         &lt;dbl&gt;
+1      7986     66.7       4.71          3989</code></pre>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># The five longest contigs</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>contigs <span class="sc">|&gt;</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(length)) <span class="sc">|&gt;</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 5 × 8
+  `#seq_name`  length  cov. circ. `repeat` mult. alt_group graph_path           
+  &lt;chr&gt;         &lt;dbl&gt; &lt;dbl&gt; &lt;chr&gt; &lt;chr&gt;    &lt;dbl&gt; &lt;chr&gt;     &lt;chr&gt;                
+1 contig_120  4706700    91 Y     N            3 *         120                  
+2 contig_659  2898365   166 N     N            7 *         -2111,-2099,-2098,65…
+3 contig_2106 1579486   168 N     N            7 *         2106,2104,-2101      
+4 contig_2110  793160   165 N     N            7 *         -2099,-2098,2110,209…
+5 contig_579   503786   166 N     N            7 *         7844,2101,-2104,-210…</code></pre>
+</div>
+</div>
+<p>The final assembly contained 7986 contigs, with a total length of 66.7 Mb. The longest one was contig_120, with a length of 4,706,700 bp (approximately 4.7 Mb). A contig of this size could potentially represent almost a complete genome of one microorganism. I will investigate this further using CheckM in the next step.</p>
+</section>
+<section id="what-did-i-learn" class="level3">
+<h3 class="anchored" data-anchor-id="what-did-i-learn">What did I learn?</h3>
+<p>I learned that a job showing COMPLETED does not always mean that the program itself worked correctly. It is also important to check the log file, how long the job took and whether the expected output files were created.</p>
+<p>One thing I found useful was learning how to run Flye through a Slurm script instead of running it directly. This also helped me understand how to check whether a job had finished correctly.</p>
+</section>
+</section>
+<section id="binning" class="level2">
+<h2 class="anchored" data-anchor-id="binning">2. Binning</h2>
+<section id="objective-1" class="level3">
+<h3 class="anchored" data-anchor-id="objective-1"><strong>Objective</strong></h3>
+<p>In this step, I grouped the assembled contigs into bins using <code>MetaBAT2</code>. This process is called binning and helps separate the different microorganisms present in the BBD sample. To do this, I used the contig depth information from the Flye assembly and reordered the contigs before running <code>MetaBAT2</code>.</p>
+</section>
+<section id="methods-1" class="level3">
+<h3 class="anchored" data-anchor-id="methods-1"><strong>Methods</strong></h3>
+<section id="access-the-metabat-folder" class="level4">
+<h4 class="anchored" data-anchor-id="access-the-metabat-folder">1. Access the metabat folder</h4>
+<p>First, I moved into the <code>metabat/</code> folder inside my project, where I performed all the binning steps.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bbd-metagenome/metabat</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="extract-depth-information" class="level4">
+<h4 class="anchored" data-anchor-id="extract-depth-information">2. Extract depth information</h4>
+<p>Next, I extracted the depth information for each contig from the <code>assembly_info.txt</code> file generated by <code>Flye</code>. I used grep to remove the header lines and <code>awk</code> to select the contig name and its depth values. The results were saved in a new file called <code>depths_bbd.txt</code>.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> ../flye/bbd/assembly_info.txt <span class="kw">|</span> <span class="fu">grep</span> <span class="at">-v</span> <span class="st">'#'</span> <span class="kw">|</span> <span class="fu">awk</span> <span class="st">'{OFS="\t";print $1,$3}'</span> <span class="op">&gt;</span> depths_bbd.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="reorder-the-contigs" class="level4">
+<h4 class="anchored" data-anchor-id="reorder-the-contigs">3. Reorder the contigs</h4>
+<p>I then reordered the contigs in the assembly using the depth information file. I used <code>samtools faidx</code> to retrieve the sequences from <code>assembly.fasta</code> in the order specified in <code>depths_bbd.txt</code>. The reordered sequences were saved as <code>assembly_bbd_ordered.fasta</code>.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> depths_bbd.txt <span class="kw">|</span> <span class="fu">awk</span> <span class="st">'{print $1}'</span> <span class="kw">|</span> <span class="fu">xargs</span> samtools faidx ../flye/bbd/assembly.fasta <span class="op">&gt;</span> assembly_bbd_ordered.fasta</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="run-metabat2" class="level4">
+<h4 class="anchored" data-anchor-id="run-metabat2">4. Run MetaBAT2</h4>
+<p>Finally, I ran <code>MetaBAT2</code> using the reordered assembly and the depth information file. The program used these files to group the contigs into bins. I also specified a seed of 5 to make the analysis reproducible in case I needed to run it again. The output files were saved in the <code>bins_bbd/</code> folder with the prefix metabat.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">metabat2</span> <span class="at">-i</span> assembly_bbd_ordered.fasta <span class="at">-a</span> depths_bbd.txt <span class="at">--cvExt</span> <span class="at">-o</span> bins_bbd/metabat <span class="at">--seed</span> 5</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+</section>
+<section id="results-1" class="level3">
+<h3 class="anchored" data-anchor-id="results-1"><strong>Results</strong></h3>
+<p>MetaBAT2 used the assembly and depth information to group contigs into different bins. These bins represent potential genomes of microorganisms present in the BBD sample. The resulting files were saved in the <code>bins_bbd/</code> folder with the prefix <code>metabat</code>.</p>
+</section>
+<section id="what-did-i-learn-1" class="level3">
+<h3 class="anchored" data-anchor-id="what-did-i-learn-1">What did I learn?</h3>
+<p>This step helped me understand how the assembled contigs can be grouped into different bins instead of analysing them all together.</p>
+<p>One important part was preparing the depth information and making sure the contigs were in the correct order before running <code>MetaBAT2</code></p>
+</section>
+</section>
+<section id="bin-quality" class="level2">
+<h2 class="anchored" data-anchor-id="bin-quality">3. Bin quality</h2>
+<section id="objective-2" class="level3">
+<h3 class="anchored" data-anchor-id="objective-2"><strong>Objective</strong></h3>
+<p>In this step, I checked the quality of the bins generated by <code>MetaBAT2</code> using <code>CheckM</code>. <code>CheckM</code> estimates the completeness and contamination of each bin, which helps determine how reliable the reconstructed genomes are. I also added the longest contig from the original assembly as a separate bin because it was not included in the <code>MetaBAT2</code> results.</p>
+<p>After checking the quality of the bins, I selected those with a completeness greater than 15% for the following analyses</p>
+</section>
+<section id="methods-2" class="level3">
+<h3 class="anchored" data-anchor-id="methods-2"><strong>Methods</strong></h3>
+<section id="access-the-checkm-folder" class="level4">
+<h4 class="anchored" data-anchor-id="access-the-checkm-folder">1. Access the checkm folder</h4>
+<p>First, I moved into the <code>checkm/</code> folder inside my project.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bbd-metagenome/checkm</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="find-the-longest-contig" class="level4">
+<h4 class="anchored" data-anchor-id="find-the-longest-contig">2. Find the longest contig</h4>
+<p>Before running <code>CheckM</code>, I needed to identify the longest contig in the original <code>Flye</code> assembly. I used <code>bioawk</code> to calculate the length of each contig and <code>sort</code> to arrange them from shortest to longest.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> ../flye/bbd/assembly.fasta <span class="kw">|</span> <span class="ex">bioawk</span> <span class="at">-c</span> fastx <span class="st">'{print length($seq),$name}'</span> <span class="kw">|</span> <span class="fu">sort</span> <span class="at">-n</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>The longest contig was contig_120, which I had already identified in the previous assembly step.</p>
+</section>
+<section id="add-the-longest-contig-to-the-bins" class="level4">
+<h4 class="anchored" data-anchor-id="add-the-longest-contig-to-the-bins">3. Add the longest contig to the bins</h4>
+<p>The longest contig was not included in the bins generated by <code>MetaBAT2</code>, so I added it manually as a separate bin. I used <code>samtools faidx</code> to extract its sequence from the original assembly and save it as a <code>FASTA</code> file. Then, I copied all the bin files, including the new one, into the <code>bins_bbd/</code> folder inside <code>checkm/</code>.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">samtools</span> faidx ../flye/bbd/assembly.fasta contig_120 <span class="op">&gt;</span> ../metabat/bins_bbd/contig_120.fa</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> ../metabat/bins_bbd/<span class="pp">*</span>.fa bins_bbd/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="create-the-slurm-script-1" class="level4">
+<h4 class="anchored" data-anchor-id="create-the-slurm-script-1">4. Create the Slurm script</h4>
+<p>Since <code>CheckM</code> needs computing resources to analyse all the bins, I created a <code>Slurm script</code> called <code>run_checkm_bbd.sh</code>. The script requested 14 minutes. I also used an <code>Apptainer container</code> to run <code>CheckM</code>, as shown in the workshop instructions.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/bin/bash</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --time=60</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --cpus-per-task=6 --mem=40gb</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"Starting checkm in </span><span class="va">$(</span><span class="bu">pwd</span><span class="va">)</span><span class="st"> at </span><span class="va">$(</span><span class="fu">date</span><span class="va">)</span><span class="st">"</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="bu">shopt</span> <span class="at">-s</span> expand_aliases</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> checkm=<span class="st">'apptainer run -B /pvol/:/pvol /pvol/data/sif/checkm.sif checkm'</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a><span class="ex">checkm</span> lineage_wf bins_bbd out <span class="at">-t</span> 6 <span class="at">-x</span> fa <span class="at">-f</span> checkm_results_bbd.txt</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"Finished checkm in </span><span class="va">$(</span><span class="bu">pwd</span><span class="va">)</span><span class="st"> at </span><span class="va">$(</span><span class="fu">date</span><span class="va">)</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="submit-the-job" class="level4">
+<h4 class="anchored" data-anchor-id="submit-the-job">5. Submit the job</h4>
+<p>Finally, I submitted the script using <code>sbatch</code>.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">sbatch</span> run_checkm_bbd.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="inspect-the-checkm-results" class="level4">
+<h4 class="anchored" data-anchor-id="inspect-the-checkm-results">6. Inspect the CheckM results</h4>
+<p>Once the analysis was completed, I inspected the results stored in <code>checkm_results_bbd.txt</code>. I used <code>head</code> to display the first 10 lines and then the first 20 lines to see more bins.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span> checkm_results_bbd.txt</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span> <span class="at">-n</span> 20 checkm_results_bbd.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>I also looked at the <code>Marker lineage column</code>, which provides a broad taxonomic classification for each bin. Some bins had more specific classifications, such as Cyanobacteria and Clostridiales, while others were only classified as Bacteria.</p>
+</section>
+<section id="select-bins-based-on-completeness" class="level4">
+<h4 class="anchored" data-anchor-id="select-bins-based-on-completeness">7. Select bins based on completeness</h4>
+<p>For the following analyses, I decided to focus on bins with a completeness greater than 15%. I used <code>awk</code> to select the rows where the 13th column (completeness) was above this threshold, and to extract only the bin IDs instead of the full rows, I added a print statement. Finally, I saved these bin IDs in a new file called bbd_topbins.txt</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> checkm_results_bbd.txt <span class="kw">|</span> <span class="fu">awk</span> <span class="st">'$13&gt;15'</span>{print <span class="va">$1</span>}<span class="st">'&gt; bbd_topbins.txt</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+</section>
+<section id="results-2" class="level3">
+<h3 class="anchored" data-anchor-id="results-2"><strong>Results</strong></h3>
+<p><code>CheckM</code> generated information about the completeness and contamination of each bin. The results were saved in <code>checkm_results_bbd.txt</code>, while the other output files were stored in the out/ folder.</p>
+<p>A total of 15 bins had a completeness greater than 15% and were selected for the following analyses. The highest completeness values were found in <code>contig_120</code> (97.62%) and <code>metabat.38</code> (97.56%), followed by <code>metabat.60</code> (57.55%). The remaining selected bins had completeness values ranging from 15.52% to 34.48%.</p>
+<p>Contamination was relatively low across all selected bins, with values ranging from 0% to 1.64%. The <code>Marker lineage column</code> also showed different levels of taxonomic classification, including Cyanobacteria, Clostridiales and Deltaproteobacteria, while several bins were only classified as Bacteria.</p>
+<p>The selected bin IDs were saved in <code>bbd_topbins.txt</code> for use in the next step.</p>
+</section>
+<section id="what-did-i-learn-2" class="level3">
+<h3 class="anchored" data-anchor-id="what-did-i-learn-2">What did I learn?</h3>
+<p>This step helped me understand how to check the quality of the genomes obtained from binning.</p>
+<p>I also learned that not all contigs are necessarily included in the bins generated by <code>MetaBAT2</code>, so it was important to check the original assembly and add the longest contig separately.</p>
+</section>
+</section>
+<section id="taxonomy" class="level2">
+<h2 class="anchored" data-anchor-id="taxonomy">4. Taxonomy</h2>
+<section id="objective-3" class="level3">
+<h3 class="anchored" data-anchor-id="objective-3"><strong>Objective</strong></h3>
+<p>In this step, I used <code>GTDB-Tk</code> to assign taxonomic classifications to the selected bins from the previous step. This helps identify which microorganisms are present in the black band disease (BBD) microbial community.</p>
+</section>
+<section id="methods-3" class="level3">
+<h3 class="anchored" data-anchor-id="methods-3"><strong>Methods</strong></h3>
+<section id="access-the-gtdbtk-folder" class="level4">
+<h4 class="anchored" data-anchor-id="access-the-gtdbtk-folder">1. Access the gtdbtk folder</h4>
+<p>First, I moved into the <code>gtdbtk/</code> folder inside my project.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bbd-metagenome/gtdbtk</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="copy-the-selected-bins-into-the-genomes-folder" class="level4">
+<h4 class="anchored" data-anchor-id="copy-the-selected-bins-into-the-genomes-folder">2. Copy the selected bins into the genomes folder</h4>
+<p>The <code>genomes/</code> folder is where I stored copies of the bins selected in Step 5. I used a <code>while</code> loop to go through the list of bin IDs saved in <code>bbd_topbins.txt</code>.</p>
+<p>First, I tested the loop by printing each bin ID:</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="bu">read</span> <span class="va">bin</span><span class="kw">;</span> <span class="cf">do</span> <span class="bu">echo</span> <span class="va">$bin</span><span class="kw">;</span> <span class="cf">done</span> <span class="op">&lt;</span> ../checkm/bbd_topbins.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Then, I added the path to the corresponding bin files to check that the file paths were correct:</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="bu">read</span> <span class="va">bin</span><span class="kw">;</span> <span class="cf">do</span> <span class="bu">echo</span> <span class="st">"../metabat/bins_bbd/</span><span class="va">${bin}</span><span class="st">.fa"</span><span class="kw">;</span> <span class="cf">done</span> <span class="op">&lt;</span> ../checkm/bbd_topbins.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Finally, I used <code>cp</code> inside the loop to copy each selected bin into the <code>genomes/</code> folder:</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="bu">read</span> <span class="va">bin</span><span class="kw">;</span> <span class="cf">do</span> <span class="fu">cp</span> <span class="st">"../metabat/bins_bbd/</span><span class="va">${bin}</span><span class="st">.fa"</span> genomes<span class="kw">;</span> <span class="cf">done</span> <span class="op">&lt;</span> ../checkm/bbd_topbins.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>I checked that all the files had been copied successfully by listing the contents of the <code>genomes/</code> folder:</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> genomes</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="create-the-slurm-script-2" class="level4">
+<h4 class="anchored" data-anchor-id="create-the-slurm-script-2">3. Create the Slurm script</h4>
+<p>Since <code>GTDB-Tk</code> requires considerable computing resources, I created a <code>Slurm script</code> called <code>run_gtdbtk.sh</code> to run the classification workflow.</p>
+<p>The script requested a maximum of 120 minutes, 2 CPUs and 56 GB of memory. I also used an <code>Apptainer container</code> to run <code>GTDB-Tk</code> with access to the reference database.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/bin/bash</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --time=120</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --cpus-per-task=2 --mem=56gb</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"Starting gtdbtk in </span><span class="va">$(</span><span class="bu">pwd</span><span class="va">)</span><span class="st"> at </span><span class="va">$(</span><span class="fu">date</span><span class="va">)</span><span class="st">"</span></span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a><span class="bu">shopt</span> <span class="at">-s</span> expand_aliases</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> gtdbtk=<span class="st">'apptainer run -B /pvol:/pvol,/pvol/data/mg/gtdbtkdata/release207_v2/:/refdata /pvol/data/sif/gtdbtk.sif'</span></span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a><span class="ex">gtdbtk</span> classify_wf <span class="at">-x</span> fa <span class="at">--cpus</span> 2 <span class="at">--genome_dir</span> genomes <span class="at">--out_dir</span> out <span class="at">--skip_ani_screen</span></span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"Finished gtdbtk in </span><span class="va">$(</span><span class="bu">pwd</span><span class="va">)</span><span class="st"> at </span><span class="va">$(</span><span class="fu">date</span><span class="va">)</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="submit-the-job-1" class="level4">
+<h4 class="anchored" data-anchor-id="submit-the-job-1">4. Submit the job</h4>
+<p>I submitted the script using <code>sbatch</code>:</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="ex">sbatch</span> run_gtdbtk.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="check-the-results" class="level4">
+<h4 class="anchored" data-anchor-id="check-the-results">5. Check the results</h4>
+<p>After the job finished, I checked whether <code>GTDB-Tk</code> had generated the classification summary file:</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-l</span> out/gtdbtk.bac120.summary.tsv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>If the file was not generated, I needed to check the job status and memory usage using <code>sacct</code>, as I had done in the previous steps.</p>
+<p>Once the summary file was available, I copied it from the <code>out/</code> folder into the main <code>gtdbtk/</code> directory:</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> out/gtdbtk.bac120.summary.tsv .</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>This allowed me to include the summary file in my GitHub repository, since the contents of the <code>out/</code> folder are ignored by Git.</p>
+</section>
+</section>
+<section id="results-3" class="level3">
+<h3 class="anchored" data-anchor-id="results-3"><strong>Results</strong></h3>
+<p><code>GTDB-Tk</code> generates a summary file called <code>gtdbtk.bac120.summary.tsv</code>, which contains the taxonomic classifications assigned to the selected bins.</p>
+<p>The summary file was copied into the main <code>gtdbtk/</code> folder so it could be included in the project repository.</p>
+</section>
+<section id="what-did-i-learn-3" class="level3">
+<h3 class="anchored" data-anchor-id="what-did-i-learn-3"><strong>What did I learn?</strong></h3>
+<p>This step helped me understand how to use <code>GTDB-Tk</code> to assign taxonomic classifications to metagenomic bins.</p>
+<p>I also learned how to use a <code>while</code> loop to process multiple files automatically instead of copying each bin individually, and how to run a computationally intensive classification workflow using a <code>Slurm</code> job.</p>
+</section>
+</section>
+<section id="gene-annotation" class="level2">
+<h2 class="anchored" data-anchor-id="gene-annotation">5. Gene annotation</h2>
+<section id="objective-4" class="level3">
+<h3 class="anchored" data-anchor-id="objective-4"><strong>Objective</strong></h3>
+<p>The aim of this step was to identify genes within the selected BBD metagenome bins and assign putative functions to them. Prokka was used to identify gene sequences and compare them with known genes to predict their possible functions. This information will be useful to improve our understanding of the metabolic processes occurring within the black band disease (BBD) microbial mat.</p>
+</section>
+<section id="methods-4" class="level3">
+<h3 class="anchored" data-anchor-id="methods-4"><strong>Methods</strong></h3>
+<section id="access-the-prokka-working-directory" class="level4">
+<h4 class="anchored" data-anchor-id="access-the-prokka-working-directory">1. Access the Prokka working directory</h4>
+<p>First, I changed to the <code>prokka/</code> directory, where all gene annotation analyses and output files would be stored.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bbd-metagenome/prokka</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="select-a-bin-for-the-initial-test" class="level4">
+<h4 class="anchored" data-anchor-id="select-a-bin-for-the-initial-test">2. Select a bin for the initial test</h4>
+<p>Before running Prokka on all selected bins, I checked the list of bins selected in Step 5 of the workbook.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> ../checkm/bbd_topbins.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>I selected <code>metabat.38</code> for the initial test. This bin was included in the list of selected bins based on its CheckM completeness results.</p>
+</section>
+<section id="test-prokka-on-one-bin" class="level4">
+<h4 class="anchored" data-anchor-id="test-prokka-on-one-bin">3. Test Prokka on one bin</h4>
+<p>I then, first ran Prokka on the selected bin to test the gene annotation process.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="va">bin</span><span class="op">=</span>metabat.38</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="ex">prokka</span> <span class="at">--cpus</span> 2 <span class="at">--outdir</span> <span class="va">$bin</span> <span class="at">--prefix</span> <span class="va">$bin</span> ../metabat/bins_bbd/<span class="va">${bin}</span>.fa</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>The <code>--cpus 2</code> option limited the analysis to two CPUs. The <code>--outdir</code> option specified the output directory, while <code>--prefix</code> defined the names of the output files.</p>
+</section>
+<section id="check-the-output-files" class="level4">
+<h4 class="anchored" data-anchor-id="check-the-output-files">4. Check the output files</h4>
+<p>After Prokka finished, I listed the contents of the output directory.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> metabat.38</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Prokka generated several output files containing different types of information about the annotated genes. The most important file for this analysis was <code>metabat.38.tsv</code>, which contains the gene names and their predicted functions, when available.</p>
+</section>
+<section id="prepare-the-slurm-script" class="level4">
+<h4 class="anchored" data-anchor-id="prepare-the-slurm-script">5. Prepare the Slurm script</h4>
+<p>After successfully testing Prokka on one bin, I created a Slurm script called <code>run_prokka.sh</code> to run the annotation process on all 15 selected bins.</p>
+<p>The script was saved in the <code>prokka/</code> directory and contained the following commands:</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/bin/bash</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --time=90</span></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --cpus-per-task=2 --mem=2gb</span></span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"Starting prokka in </span><span class="va">$(</span><span class="bu">pwd</span><span class="va">)</span><span class="st"> at </span><span class="va">$(</span><span class="fu">date</span><span class="va">)</span><span class="st">"</span></span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a><span class="bu">shopt</span> <span class="at">-s</span> expand_aliases</span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> prokka=<span class="st">'apptainer run -B /pvol/:/pvol /pvol/data/sif/prokka.sif prokka'</span></span>
+<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="bu">read</span> <span class="va">bin</span><span class="kw">;</span><span class="cf">do</span></span>
+<span id="cb33-11"><a href="#cb33-11" aria-hidden="true" tabindex="-1"></a>  <span class="ex">prokka</span> <span class="at">--cpus</span> 2 <span class="at">--outdir</span> <span class="va">$bin</span> <span class="at">--prefix</span> <span class="va">$bin</span> <span class="st">"../metabat/bins_bbd/</span><span class="va">${bin}</span><span class="st">.fa"</span><span class="kw">;</span></span>
+<span id="cb33-12"><a href="#cb33-12" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span> <span class="op">&lt;</span> ../checkm/bbd_topbins.txt</span>
+<span id="cb33-13"><a href="#cb33-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-14"><a href="#cb33-14" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"Finished prokka in </span><span class="va">$(</span><span class="bu">pwd</span><span class="va">)</span><span class="st"> at </span><span class="va">$(</span><span class="fu">date</span><span class="va">)</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>The <code>while</code> loop reads each bin name from <code>bbd_topbins.txt</code> and runs Prokka on its corresponding FASTA file. This allowed the annotation process to be repeated automatically for all selected bins.</p>
+</section>
+<section id="submit-the-job-2" class="level4">
+<h4 class="anchored" data-anchor-id="submit-the-job-2">6. Submit the job</h4>
+<p>I submitted the script to the Slurm cluster using:</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="ex">sbatch</span> run_prokka.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>The bin <code>metabat.38</code> had already been annotated during the initial test. Therefore, when the script reached this bin, Prokka was expected to skip it because its output directory already existed. This did not prevent the remaining bins from being processed.</p>
+</section>
+</section>
+<section id="results-4" class="level3">
+<h3 class="anchored" data-anchor-id="results-4"><strong>Results</strong></h3>
+<p>Prokka was first tested successfully on <code>metabat.38</code>, generating several output files, including the <code>.tsv</code> file containing gene annotations.</p>
+<p>The Slurm script was then submitted to run Prokka on all selected bins. The final results will include gene annotation files for the bins that were processed successfully.</p>
+</section>
+<section id="what-did-i-learn-4" class="level3">
+<h3 class="anchored" data-anchor-id="what-did-i-learn-4">What did I learn?</h3>
+<p>This step introduced me to gene annotation using Prokka. I learned how Prokka identifies genes within assembled metagenomic bins and uses comparisons with known genes to assign putative functions.</p>
+<p>I also learned how to automate the annotation of multiple bins using a Bash <code>while</code> loop and submit the analysis to a Slurm cluster. The resulting gene annotations will be useful for investigating the metabolic capabilities of the microorganisms present in the BBD microbial mat.</p>
+</section>
+</section>
+<section id="metabolic-pathways" class="level2">
+<h2 class="anchored" data-anchor-id="metabolic-pathways">6. Metabolic pathways</h2>
+<section id="objective-5" class="level3">
+<h3 class="anchored" data-anchor-id="objective-5"><strong>Objective</strong></h3>
+<p>The aim of this step was to identify potential metabolic pathways in the selected genome bins using MinPath. This tool uses gene annotations from Prokka to infer the minimum set of biological pathways that can explain the genes detected in each bin.</p>
+<p>Based on the general model of black band disease (BBD) described by Sato et al.&nbsp;(2017), cyanobacteria are expected to be the main organisms involved in photosynthesis. We also expect to find microorganisms capable of reducing oxidised sulfur compounds.</p>
+</section>
+<section id="methods-5" class="level3">
+<h3 class="anchored" data-anchor-id="methods-5"><strong>Methods</strong></h3>
+<p>First, I moved into the <code>minpath</code> directory:</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bbd-metagenome/minpath</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>MinPath requires an input file containing the gene identifier and its Enzyme Commission (EC) number. These were extracted from the Prokka <code>.tsv</code> annotation files. I used column 1 for the gene identifier and column 5 for the EC number, keeping only genes with an EC annotation and removing the header.</p>
+<p>I generated an <code>.ec</code> input file for each selected bin</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="bu">read</span> <span class="va">bin</span><span class="kw">;</span> <span class="cf">do</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span> ../prokka/<span class="va">$bin</span>/<span class="va">${bin}</span>.tsv <span class="kw">|</span> <span class="fu">awk</span> <span class="at">-F</span> <span class="st">'\t'</span> <span class="st">'$5{printf("%s\t%s\n", $1,$5)}'</span> <span class="kw">|</span> <span class="fu">grep</span> <span class="at">-v</span> <span class="st">'^locus'</span> <span class="op">&gt;</span> <span class="va">${bin}</span>.ec</span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span> <span class="op">&lt;</span> ../checkm/bbd_topbins.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Once the input files were prepared, MinPath was run on each bin to generate a pathway report (<code>.ec.report</code>) and a detailed output file (<code>.ec.details</code>).</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="bu">read</span> <span class="va">bin</span><span class="kw">;</span> <span class="cf">do</span></span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>  <span class="ex">minpath</span> <span class="at">-ec</span> <span class="va">${bin}</span>.ec <span class="at">-report</span> <span class="va">${bin}</span>.ec.report <span class="at">-details</span> <span class="va">${bin}</span>.ec.details</span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span> <span class="op">&lt;</span> ../checkm/bbd_topbins.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>To investigate the metabolic potential of the bins, I focused on two pathways: photosynthesis light reactions (<code>PWY-101</code>) and the superpathway of tetrathionate reduction (<code>PWY-5360</code>). I searched for both pathway identifiers across all MinPath reports using <code>grep</code>.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="st">'PWY-101'</span> <span class="pp">*</span>.ec.report</span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="st">'PWY-5360'</span> <span class="pp">*</span>.ec.report</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>The MinPath reports were interpreted using the following columns:</p>
+<ul>
+<li><code>naive</code>: indicates whether at least one gene family associated with the pathway was detected.</li>
+<li><code>minpath</code>: indicates whether the pathway was retained in MinPath’s minimal pathway set.</li>
+<li><code>fam0</code>: total number of gene families associated with the pathway.</li>
+<li><code>fam-found</code>: number of gene families detected in the bin.</li>
+</ul>
+<p>Finally, I cross-referenced the bins containing these pathways with their taxonomic classifications from GTDB-Tk.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="at">-E</span> <span class="st">'contig_120|metabat.26|metabat.31|metabat.38|metabat.60'</span> ../gtdbtk/gtdbtk.bac120.summary.tsv</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="st">'metabat.27'</span> ../gtdbtk/gtdbtk.bac120.summary.tsv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="results-5" class="level3">
+<h3 class="anchored" data-anchor-id="results-5"><strong>Results</strong></h3>
+<section id="photosynthesis-light-reactions-pwy-101" class="level4">
+<h4 class="anchored" data-anchor-id="photosynthesis-light-reactions-pwy-101">Photosynthesis light reactions (PWY-101)</h4>
+<p>At least one gene family associated with the photosynthesis light reactions pathway was detected in five bins.</p>
+<p>The number of gene families detected varied between bins. <code>metabat.38</code> contained all four gene families associated with this pathway (<code>fam-found 4</code>, <code>fam0 4</code>), and MinPath retained the pathway (<code>minpath 1</code>). In comparison, the other four bins contained only one of the four gene families. MinPath retained the pathway in <code>metabat.26</code>, but not in <code>contig_120</code>, <code>metabat.31</code> or <code>metabat.60</code>.</p>
+<p>GTDB-Tk classified <code>metabat.38</code> as <em>Roseofilum reptotaenium_A</em>, belonging to the phylum Cyanobacteria, order Cyanobacteriales and family Desertifilaceae. The other bins belonged to different bacterial groups, including Bacteroidota, Firmicutes_A and Desulfobacterota.</p>
+</section>
+<section id="superpathway-of-tetrathionate-reduction-pwy-5360" class="level4">
+<h4 class="anchored" data-anchor-id="superpathway-of-tetrathionate-reduction-pwy-5360">Superpathway of tetrathionate reduction (PWY-5360)</h4>
+<p>The superpathway of tetrathionate reduction was detected in only one bin, <code>metabat.27</code>.</p>
+<p>GTDB-Tk classified this bin as <em>Halarcobacter</em>, belonging to the phylum Campylobacterota, order Campylobacterales and family Arcobacteraceae.</p>
+<p>However, only one of the three gene families associated with this pathway was detected (<code>fam-found 1</code>, <code>fam0 3</code>), and MinPath did not retain the pathway (<code>minpath 0</code>). This indicates limited evidence for the presence of the complete pathway.</p>
+</section>
+</section>
+<section id="questions" class="level3">
+<h3 class="anchored" data-anchor-id="questions"><strong>Questions</strong></h3>
+<section id="question-4.1" class="level5">
+<h5 class="anchored" data-anchor-id="question-4.1">Question 4.1:</h5>
+<p><strong>How many bins contain at least one gene from this pathway?</strong></p>
+<p>Five bins contained at least one gene family associated with photosynthesis light reactions: <code>contig_120</code>, <code>metabat.26</code>, <code>metabat.31</code>, <code>metabat.38</code> and <code>metabat.60</code>.</p>
+<p><strong>Which bin has all of the genes (i.e.&nbsp;a complete pathway)?</strong></p>
+<p><code>metabat.38</code> was the only bin containing all four gene families associated with the pathway (<code>fam-found 4</code>, <code>fam0 4</code>).</p>
+<p><strong>For which bins does MinPath keep the pathway (<code>minpath 1</code>)?</strong></p>
+<p>MinPath retained the pathway in <code>metabat.26</code> and <code>metabat.38</code>. However, only <code>metabat.38</code> contained all four gene families. Therefore, the result for <code>metabat.26</code> does not indicate that the complete pathway is present.</p>
+</section>
+</section>
+<section id="question-4.2" class="level3">
+<h3 class="anchored" data-anchor-id="question-4.2">Question 4.2</h3>
+<p><strong>How many bins contain the pathway PWY-5360?</strong></p>
+<p>Only one bin, <code>metabat.27</code>, contained at least one gene family associated with this pathway.</p>
+<p><strong>What order do these bins belong to? Are they in the same family?</strong></p>
+<p>The bin was classified within the order Campylobacterales and family Arcobacteraceae. Since only one bin was detected, it is not possible to compare whether multiple bins belong to the same family.</p>
+<p><strong>How strong is the evidence that these bins really have this pathway?</strong></p>
+<p>The evidence is weak. Only one of the three gene families associated with the pathway was detected (<code>fam-found 1</code>, <code>fam0 3</code>), and MinPath did not retain the pathway (<code>minpath 0</code>). Therefore, the results do not provide strong evidence that the complete tetrathionate reduction pathway is present in this bin.</p>
+<section id="what-did-i-learn-5" class="level4">
+<h4 class="anchored" data-anchor-id="what-did-i-learn-5">What did I learn?</h4>
+<p>In this step, I learned how to use MinPath to infer potential metabolic pathways from gene annotations produced by Prokka. I also learned how to extract EC numbers from annotation files and use them as input for pathway analysis.</p>
+</section>
+</section>
+</section>
+</section>
+<section id="results-6" class="level1">
+<h1>Results</h1>
+<p>The CheckM results showed that contig_120 had 97.62% completeness and 1.64% contamination. The bin metabat.38 also showed high completeness (97.56%) and low contamination (0.67%). Most of the other bins had lower completeness values, with less than 35%.</p>
+<p>Contig_120 was classified as <em>Bacteroidota</em>. Other bins included bacteria from the groups <em>Campylobacterota</em> and <em>Desulfobacterota</em>. Some bins could not be identified to species level.</p>
+<p>Several genes were identified in contig_120, including genes related to cell regulation and copper transport. However, many genes had no known function.</p>
+<p>The predicted metabolic pathways included fatty acid activation, sulphate activation for sulfonation and polyphosphate metabolism. Other pathways were related to the production of polyamines and ectoine.</p>
+</section>
+<section id="discussion" class="level1">
+<h1>Discussion</h1>
+<p>The results show that the BBD sample contained different groups of bacteria, supporting previous studies that describe BBD as a complex microbial community (Sato et al., 2009; Meyer et al., 2017).</p>
+<p>The identification of cyanobacteria is relevant because they are commonly associated with BBD. However, <em>Roseofilum reptotaenium</em>, a bacterium frequently found in BBD, was not specifically identified in this sample (Casamatta et al., 2012).</p>
+<p>The presence of <em>Desulfobacterota</em> is also interesting because some members of this group are involved in sulphur cycling. However, the results do not confirm that sulphate reduction or hydrogen sulphide production occurred in this sample (Richardson et al., 2009).</p>
+<p>Finally, the low completeness of most bins and the large number of genes with unknown functions limited the identification of the microbial community. Further analysis would help to better understand the bacteria involved in BBD.</p>
+</section>
+<section id="references" class="level1">
+<h1>References</h1>
+<p>Casamatta, D., Stanić, D., Gantar, M., &amp; Richardson, L. L. (2012). Characterization of Roseofilum reptotaenium (Oscillatoriales, Cyanobacteria) gen. et sp. nov. isolated from Caribbean black band disease. Phycologia, 51(5), 489–499. https://doi.org/10.2216/11-10.1</p>
+<p>Den Uyl, P. A., Richardson, L. L., Jain, S., &amp; Dick, G. J. (2016). Unraveling the physiological roles of the cyanobacterium Geitlerinema sp. BBD and other black band disease community members through genomic analysis of a mixed culture. PLoS ONE, 11(6), e0157953. https://doi.org/10.1371/journal.pone.0157953</p>
+<p>Meyer, J. L., Paul, V. J., Raymundo, L. J., &amp; Teplitski, M. (2017). Comparative metagenomics of the polymicrobial black band disease of corals. Frontiers in Microbiology, 8, 618. https://doi.org/10.3389/fmicb.2017.00618</p>
+<p>Miller, A. W., &amp; Richardson, L. L. (2011). A meta-analysis of 16S rRNA gene clone libraries from the polymicrobial black band disease of corals. FEMS Microbiology Ecology, 75(2), 231–241. https://doi.org/10.1111/j.1574-6941.2010.00991.x</p>
+<p>Richardson, L. L., Miller, A. W., Broderick, E., Kaczmarsky, L., Gantar, M., Stanić, D., &amp; Sekar, R. (2009). Sulfide, microcystin, and the etiology of black band disease. Diseases of Aquatic Organisms, 87, 79–90. https://doi.org/10.3354/dao02083</p>
+<p>Sato, Y., Civiello, M., Bell, S. C., Willis, B. L., &amp; Bourne, D. G. (2016). Integrated approaches to understand BBD aetiology. Environmental Microbiology, 18, 752–765. https://doi.org/10.1111/1462-2920.13122</p>
+<p>Sato, Y., Ling, E., Turaev, D., et al.&nbsp;(2017). Unraveling the microbial processes of black band disease in corals through integrated genomics. Scientific Reports, 7, 40455. https://doi.org/10.1038/srep40455</p>
+<p>Sato, Y., Willis, B. L., &amp; Bourne, D. G. (2010). Successional changes in bacterial communities during the development of black band disease on the reef coral, Montipora hispida. The ISME Journal, 4(2), 203–214. https://doi.org/10.1038/ismej.2009.103</p>
+<p>Wada, N., Iguchi, A., Urabe, Y., et al.&nbsp;(2023). Microbial mat compositions and localization patterns explain the virulence of black band disease in corals. npj Biofilms and Microbiomes, 9, 15. https://doi.org/10.1038/s41522-023-00381-9</p>
+<!-- -->
+
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+        for (let i=0; i<detailsSrc.length; i++) {
+          const details = detailsSrc[i].parentElement;
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb40" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "The Metagenome of Black Band Disease"</span></span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a><span class="an">author:</span><span class="co"> "Giuliana Ponce"</span></span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span></span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a><span class="co">  html: </span></span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a><span class="co">    code-fold: true</span></span>
+<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a><span class="co">    code-summary: "Show code"</span></span>
+<span id="cb40-8"><a href="#cb40-8" aria-hidden="true" tabindex="-1"></a><span class="co">    code-tools: true</span></span>
+<span id="cb40-9"><a href="#cb40-9" aria-hidden="true" tabindex="-1"></a><span class="co">    toc: true</span></span>
+<span id="cb40-10"><a href="#cb40-10" aria-hidden="true" tabindex="-1"></a><span class="co">    toc-depth: 3</span></span>
+<span id="cb40-11"><a href="#cb40-11" aria-hidden="true" tabindex="-1"></a><span class="co">    toc-location: left</span></span>
+<span id="cb40-12"><a href="#cb40-12" aria-hidden="true" tabindex="-1"></a><span class="co">    toc-title: "Contents"</span></span>
+<span id="cb40-13"><a href="#cb40-13" aria-hidden="true" tabindex="-1"></a><span class="co">    smooth-scroll: true</span></span>
+<span id="cb40-14"><a href="#cb40-14" aria-hidden="true" tabindex="-1"></a><span class="co">    css: styles.css</span></span>
+<span id="cb40-15"><a href="#cb40-15" aria-hidden="true" tabindex="-1"></a><span class="co">    include-after-body: fold.html</span></span>
+<span id="cb40-16"><a href="#cb40-16" aria-hidden="true" tabindex="-1"></a><span class="an">editor:</span><span class="co"> visual</span></span>
+<span id="cb40-17"><a href="#cb40-17" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb40-18"><a href="#cb40-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-19"><a href="#cb40-19" aria-hidden="true" tabindex="-1"></a><span class="in">```{r setup, include=FALSE}</span></span>
+<span id="cb40-20"><a href="#cb40-20" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span>opts_chunk<span class="sc">$</span><span class="fu">set</span>(<span class="at">echo =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb40-21"><a href="#cb40-21" aria-hidden="true" tabindex="-1"></a><span class="co"># Bash chunks are a record of commands you ran in the Terminal. Knitting shows</span></span>
+<span id="cb40-22"><a href="#cb40-22" aria-hidden="true" tabindex="-1"></a><span class="co"># them but doesn't run them again.</span></span>
+<span id="cb40-23"><a href="#cb40-23" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span>opts_hooks<span class="sc">$</span><span class="fu">set</span>(<span class="at">engine =</span> <span class="cf">function</span>(options) {</span>
+<span id="cb40-24"><a href="#cb40-24" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (options<span class="sc">$</span>engine <span class="sc">==</span> <span class="st">"bash"</span>) options<span class="sc">$</span>eval <span class="ot">&lt;-</span> <span class="cn">FALSE</span></span>
+<span id="cb40-25"><a href="#cb40-25" aria-hidden="true" tabindex="-1"></a>  options</span>
+<span id="cb40-26"><a href="#cb40-26" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb40-27"><a href="#cb40-27" aria-hidden="true" tabindex="-1"></a><span class="co"># Every step file has a chunk called setup, so allow the same label more than once</span></span>
+<span id="cb40-28"><a href="#cb40-28" aria-hidden="true" tabindex="-1"></a><span class="fu">options</span>(<span class="at">knitr.duplicate.label =</span> <span class="st">"allow"</span>)</span>
+<span id="cb40-29"><a href="#cb40-29" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb40-30"><a href="#cb40-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-31"><a href="#cb40-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-32"><a href="#cb40-32" aria-hidden="true" tabindex="-1"></a><span class="fu"># Background</span></span>
+<span id="cb40-33"><a href="#cb40-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-34"><a href="#cb40-34" aria-hidden="true" tabindex="-1"></a>Black band disease (BBD) is a destructive coral disease characterised by a dark microbial mat that progressively migrates across living coral tissue, causing tissue degradation and exposing the underlying skeleton (Den Uyl et al., 2016; Sato et al., 2016). It affects several scleractinian coral species and has been reported across tropical and subtropical reef ecosystems worldwide (Miller &amp; Richardson, 2010; Wada et al., 2023).</span>
+<span id="cb40-35"><a href="#cb40-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-36"><a href="#cb40-36" aria-hidden="true" tabindex="-1"></a>BBD is associated with a complex microbial community, generally dominated by filamentous cyanobacteria such as Roseofilum reptotaenium (Casamatta et al., 2012; Richardson et al., 2009). Other microorganisms, including sulphate-reducing and sulphide-oxidising bacteria, contribute to sulphur cycling within the microbial mat. In particular, the production of hydrogen sulphide by sulphate-reducing bacteria can contribute to coral tissue damage (Sato et al., 2017).</span>
+<span id="cb40-37"><a href="#cb40-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-38"><a href="#cb40-38" aria-hidden="true" tabindex="-1"></a>Metagenomic approaches allow the identification of microorganisms and the investigation of their potential metabolic functions. For this analyses we used long-read sequencing data from a BBD sample collected from *Acropora hyacinthus* at Orpheus Island to investigate the microbial community and its potential metabolic capabilities through genome assembly, binning, taxonomic classification and functional annotation.</span>
+<span id="cb40-39"><a href="#cb40-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-40"><a href="#cb40-40" aria-hidden="true" tabindex="-1"></a><span class="fu"># Analyses</span></span>
+<span id="cb40-41"><a href="#cb40-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-42"><a href="#cb40-42" aria-hidden="true" tabindex="-1"></a><span class="fu">## 1. Assembly</span></span>
+<span id="cb40-43"><a href="#cb40-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-44"><a href="#cb40-44" aria-hidden="true" tabindex="-1"></a><span class="in">```{r, child = "01_assembly.Rmd"}</span></span>
+<span id="cb40-45"><a href="#cb40-45" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb40-46"><a href="#cb40-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-47"><a href="#cb40-47" aria-hidden="true" tabindex="-1"></a><span class="fu">## 2. Binning</span></span>
+<span id="cb40-48"><a href="#cb40-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-49"><a href="#cb40-49" aria-hidden="true" tabindex="-1"></a><span class="in">```{r, child = "02_binning.Rmd"}</span></span>
+<span id="cb40-50"><a href="#cb40-50" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb40-51"><a href="#cb40-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-52"><a href="#cb40-52" aria-hidden="true" tabindex="-1"></a><span class="fu">## 3. Bin quality</span></span>
+<span id="cb40-53"><a href="#cb40-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-54"><a href="#cb40-54" aria-hidden="true" tabindex="-1"></a><span class="in">```{r, child = "03_bin_quality.Rmd"}</span></span>
+<span id="cb40-55"><a href="#cb40-55" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb40-56"><a href="#cb40-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-57"><a href="#cb40-57" aria-hidden="true" tabindex="-1"></a><span class="fu">## 4. Taxonomy</span></span>
+<span id="cb40-58"><a href="#cb40-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-59"><a href="#cb40-59" aria-hidden="true" tabindex="-1"></a><span class="in">```{r, child = "04_taxonomy.Rmd"}</span></span>
+<span id="cb40-60"><a href="#cb40-60" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb40-61"><a href="#cb40-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-62"><a href="#cb40-62" aria-hidden="true" tabindex="-1"></a><span class="fu">## 5. Gene annotation</span></span>
+<span id="cb40-63"><a href="#cb40-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-64"><a href="#cb40-64" aria-hidden="true" tabindex="-1"></a><span class="in">```{r, child = "05_gene_annotation.Rmd"}</span></span>
+<span id="cb40-65"><a href="#cb40-65" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb40-66"><a href="#cb40-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-67"><a href="#cb40-67" aria-hidden="true" tabindex="-1"></a><span class="fu">## 6. Metabolic pathways</span></span>
+<span id="cb40-68"><a href="#cb40-68" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-69"><a href="#cb40-69" aria-hidden="true" tabindex="-1"></a><span class="in">```{r, child = "06_metabolic_pathways.Rmd"}</span></span>
+<span id="cb40-70"><a href="#cb40-70" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb40-71"><a href="#cb40-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-72"><a href="#cb40-72" aria-hidden="true" tabindex="-1"></a><span class="fu"># Results</span></span>
+<span id="cb40-73"><a href="#cb40-73" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-74"><a href="#cb40-74" aria-hidden="true" tabindex="-1"></a>The CheckM results showed that contig_120 had 97.62% completeness and 1.64% contamination. The bin metabat.38 also showed high completeness (97.56%) and low contamination (0.67%). Most of the other bins had lower completeness values, with less than 35%.</span>
+<span id="cb40-75"><a href="#cb40-75" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-76"><a href="#cb40-76" aria-hidden="true" tabindex="-1"></a>Contig_120 was classified as *Bacteroidota*. Other bins included bacteria from the groups *Campylobacterota* and *Desulfobacterota*. Some bins could not be identified to species level.</span>
+<span id="cb40-77"><a href="#cb40-77" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-78"><a href="#cb40-78" aria-hidden="true" tabindex="-1"></a>Several genes were identified in contig_120, including genes related to cell regulation and copper transport. However, many genes had no known function.</span>
+<span id="cb40-79"><a href="#cb40-79" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-80"><a href="#cb40-80" aria-hidden="true" tabindex="-1"></a>The predicted metabolic pathways included fatty acid activation, sulphate activation for sulfonation and polyphosphate metabolism. Other pathways were related to the production of polyamines and ectoine.</span>
+<span id="cb40-81"><a href="#cb40-81" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-82"><a href="#cb40-82" aria-hidden="true" tabindex="-1"></a><span class="fu"># Discussion</span></span>
+<span id="cb40-83"><a href="#cb40-83" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-84"><a href="#cb40-84" aria-hidden="true" tabindex="-1"></a>The results show that the BBD sample contained different groups of bacteria, supporting previous studies that describe BBD as a complex microbial community (Sato et al., 2009; Meyer et al., 2017).</span>
+<span id="cb40-85"><a href="#cb40-85" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-86"><a href="#cb40-86" aria-hidden="true" tabindex="-1"></a>The identification of cyanobacteria is relevant because they are commonly associated with BBD. However, *Roseofilum reptotaenium*, a bacterium frequently found in BBD, was not specifically identified in this sample (Casamatta et al., 2012).</span>
+<span id="cb40-87"><a href="#cb40-87" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-88"><a href="#cb40-88" aria-hidden="true" tabindex="-1"></a>The presence of *Desulfobacterota* is also interesting because some members of this group are involved in sulphur cycling. However, the results do not confirm that sulphate reduction or hydrogen sulphide production occurred in this sample (Richardson et al., 2009).</span>
+<span id="cb40-89"><a href="#cb40-89" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-90"><a href="#cb40-90" aria-hidden="true" tabindex="-1"></a>Finally, the low completeness of most bins and the large number of genes with unknown functions limited the identification of the microbial community. Further analysis would help to better understand the bacteria involved in BBD.</span>
+<span id="cb40-91"><a href="#cb40-91" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-92"><a href="#cb40-92" aria-hidden="true" tabindex="-1"></a><span class="fu"># References</span></span>
+<span id="cb40-93"><a href="#cb40-93" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-94"><a href="#cb40-94" aria-hidden="true" tabindex="-1"></a>Casamatta, D., Stanić, D., Gantar, M., &amp; Richardson, L. L. (2012). Characterization of Roseofilum reptotaenium (Oscillatoriales, Cyanobacteria) gen. et sp. nov. isolated from Caribbean black band disease. Phycologia, 51(5), 489–499. https://doi.org/10.2216/11-10.1</span>
+<span id="cb40-95"><a href="#cb40-95" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-96"><a href="#cb40-96" aria-hidden="true" tabindex="-1"></a>Den Uyl, P. A., Richardson, L. L., Jain, S., &amp; Dick, G. J. (2016). Unraveling the physiological roles of the cyanobacterium Geitlerinema sp. BBD and other black band disease community members through genomic analysis of a mixed culture. PLoS ONE, 11(6), e0157953. https://doi.org/10.1371/journal.pone.0157953</span>
+<span id="cb40-97"><a href="#cb40-97" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-98"><a href="#cb40-98" aria-hidden="true" tabindex="-1"></a>Meyer, J. L., Paul, V. J., Raymundo, L. J., &amp; Teplitski, M. (2017). Comparative metagenomics of the polymicrobial black band disease of corals. Frontiers in Microbiology, 8, 618. https://doi.org/10.3389/fmicb.2017.00618</span>
+<span id="cb40-99"><a href="#cb40-99" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-100"><a href="#cb40-100" aria-hidden="true" tabindex="-1"></a>Miller, A. W., &amp; Richardson, L. L. (2011). A meta-analysis of 16S rRNA gene clone libraries from the polymicrobial black band disease of corals. FEMS Microbiology Ecology, 75(2), 231–241. https://doi.org/10.1111/j.1574-6941.2010.00991.x</span>
+<span id="cb40-101"><a href="#cb40-101" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-102"><a href="#cb40-102" aria-hidden="true" tabindex="-1"></a>Richardson, L. L., Miller, A. W., Broderick, E., Kaczmarsky, L., Gantar, M., Stanić, D., &amp; Sekar, R. (2009). Sulfide, microcystin, and the etiology of black band disease. Diseases of Aquatic Organisms, 87, 79–90. https://doi.org/10.3354/dao02083</span>
+<span id="cb40-103"><a href="#cb40-103" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-104"><a href="#cb40-104" aria-hidden="true" tabindex="-1"></a>Sato, Y., Civiello, M., Bell, S. C., Willis, B. L., &amp; Bourne, D. G. (2016). Integrated approaches to understand BBD aetiology. Environmental Microbiology, 18, 752–765. https://doi.org/10.1111/1462-2920.13122</span>
+<span id="cb40-105"><a href="#cb40-105" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-106"><a href="#cb40-106" aria-hidden="true" tabindex="-1"></a>Sato, Y., Ling, E., Turaev, D., et al. (2017). Unraveling the microbial processes of black band disease in corals through integrated genomics. Scientific Reports, 7, 40455. https://doi.org/10.1038/srep40455</span>
+<span id="cb40-107"><a href="#cb40-107" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-108"><a href="#cb40-108" aria-hidden="true" tabindex="-1"></a>Sato, Y., Willis, B. L., &amp; Bourne, D. G. (2010). Successional changes in bacterial communities during the development of black band disease on the reef coral, Montipora hispida. The ISME Journal, 4(2), 203–214. https://doi.org/10.1038/ismej.2009.103</span>
+<span id="cb40-109"><a href="#cb40-109" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-110"><a href="#cb40-110" aria-hidden="true" tabindex="-1"></a>Wada, N., Iguchi, A., Urabe, Y., et al. (2023). Microbial mat compositions and localization patterns explain the virulence of black band disease in corals. npj Biofilms and Microbiomes, 9, 15. https://doi.org/10.1038/s41522-023-00381-9</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+
+
+
+
+<script src="index_files/libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

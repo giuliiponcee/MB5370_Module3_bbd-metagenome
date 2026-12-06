@@ -1,11 +1,19 @@
 ---
 title: "The Metagenome of Black Band Disease"
-author: "Your Name"
-date: "`r Sys.Date()`"
-output:
-  html_document:
+author: "Giuliana Ponce"
+format:
+  html: 
+    code-fold: true
+    code-summary: "Show code"
+    code-tools: true
     toc: true
-    toc_float: true
+    toc-depth: 3
+    toc-location: left
+    toc-title: "Contents"
+    smooth-scroll: true
+    css: styles.css
+    include-after-body: fold.html
+editor: visual
 ---
 
 ```{r setup, include=FALSE}
@@ -20,41 +28,84 @@ knitr::opts_hooks$set(engine = function(options) {
 options(knitr.duplicate.label = "allow")
 ```
 
-<!--
-This file joins all of the step files into one web page. Knit it to make
-index.html, a single file you can open in a browser or upload. Each step file
-is knitted again as part of this page, so knit each one on its own first and
-fix any errors there.
 
-If you add a step file, add a heading and a child chunk for it below.
--->
+# Background
 
-# Assembly
+Black band disease (BBD) is a destructive coral disease characterised by a dark microbial mat that progressively migrates across living coral tissue, causing tissue degradation and exposing the underlying skeleton (Den Uyl et al., 2016; Sato et al., 2016). It affects several scleractinian coral species and has been reported across tropical and subtropical reef ecosystems worldwide (Miller & Richardson, 2010; Wada et al., 2023).
+
+BBD is associated with a complex microbial community, generally dominated by filamentous cyanobacteria such as Roseofilum reptotaenium (Casamatta et al., 2012; Richardson et al., 2009). Other microorganisms, including sulphate-reducing and sulphide-oxidising bacteria, contribute to sulphur cycling within the microbial mat. In particular, the production of hydrogen sulphide by sulphate-reducing bacteria can contribute to coral tissue damage (Sato et al., 2017).
+
+Metagenomic approaches allow the identification of microorganisms and the investigation of their potential metabolic functions. For this analyses we used long-read sequencing data from a BBD sample collected from *Acropora hyacinthus* at Orpheus Island to investigate the microbial community and its potential metabolic capabilities through genome assembly, binning, taxonomic classification and functional annotation.
+
+# Analyses
+
+## 1. Assembly
 
 ```{r, child = "01_assembly.Rmd"}
 ```
 
-# Binning
+## 2. Binning
 
 ```{r, child = "02_binning.Rmd"}
 ```
 
-# Bin quality
+## 3. Bin quality
 
 ```{r, child = "03_bin_quality.Rmd"}
 ```
 
-# Taxonomy
+## 4. Taxonomy
 
 ```{r, child = "04_taxonomy.Rmd"}
 ```
 
-# Gene annotation
+## 5. Gene annotation
 
 ```{r, child = "05_gene_annotation.Rmd"}
 ```
 
-# Metabolic pathways
+## 6. Metabolic pathways
 
 ```{r, child = "06_metabolic_pathways.Rmd"}
 ```
+
+# Results
+
+The CheckM results showed that contig_120 had 97.62% completeness and 1.64% contamination. The bin metabat.38 also showed high completeness (97.56%) and low contamination (0.67%). Most of the other bins had lower completeness values, with less than 35%.
+
+Contig_120 was classified as *Bacteroidota*. Other bins included bacteria from the groups *Campylobacterota* and *Desulfobacterota*. Some bins could not be identified to species level.
+
+Several genes were identified in contig_120, including genes related to cell regulation and copper transport. However, many genes had no known function.
+
+The predicted metabolic pathways included fatty acid activation, sulphate activation for sulfonation and polyphosphate metabolism. Other pathways were related to the production of polyamines and ectoine.
+
+# Discussion
+
+The results show that the BBD sample contained different groups of bacteria, supporting previous studies that describe BBD as a complex microbial community (Sato et al., 2009; Meyer et al., 2017).
+
+The identification of cyanobacteria is relevant because they are commonly associated with BBD. However, *Roseofilum reptotaenium*, a bacterium frequently found in BBD, was not specifically identified in this sample (Casamatta et al., 2012).
+
+The presence of *Desulfobacterota* is also interesting because some members of this group are involved in sulphur cycling. However, the results do not confirm that sulphate reduction or hydrogen sulphide production occurred in this sample (Richardson et al., 2009).
+
+Finally, the low completeness of most bins and the large number of genes with unknown functions limited the identification of the microbial community. Further analysis would help to better understand the bacteria involved in BBD.
+
+# References
+
+Casamatta, D., Stanić, D., Gantar, M., & Richardson, L. L. (2012). Characterization of Roseofilum reptotaenium (Oscillatoriales, Cyanobacteria) gen. et sp. nov. isolated from Caribbean black band disease. Phycologia, 51(5), 489–499. https://doi.org/10.2216/11-10.1
+
+Den Uyl, P. A., Richardson, L. L., Jain, S., & Dick, G. J. (2016). Unraveling the physiological roles of the cyanobacterium Geitlerinema sp. BBD and other black band disease community members through genomic analysis of a mixed culture. PLoS ONE, 11(6), e0157953. https://doi.org/10.1371/journal.pone.0157953
+
+Meyer, J. L., Paul, V. J., Raymundo, L. J., & Teplitski, M. (2017). Comparative metagenomics of the polymicrobial black band disease of corals. Frontiers in Microbiology, 8, 618. https://doi.org/10.3389/fmicb.2017.00618
+
+Miller, A. W., & Richardson, L. L. (2011). A meta-analysis of 16S rRNA gene clone libraries from the polymicrobial black band disease of corals. FEMS Microbiology Ecology, 75(2), 231–241. https://doi.org/10.1111/j.1574-6941.2010.00991.x
+
+Richardson, L. L., Miller, A. W., Broderick, E., Kaczmarsky, L., Gantar, M., Stanić, D., & Sekar, R. (2009). Sulfide, microcystin, and the etiology of black band disease. Diseases of Aquatic Organisms, 87, 79–90. https://doi.org/10.3354/dao02083
+
+Sato, Y., Civiello, M., Bell, S. C., Willis, B. L., & Bourne, D. G. (2016). Integrated approaches to understand BBD aetiology. Environmental Microbiology, 18, 752–765. https://doi.org/10.1111/1462-2920.13122
+
+Sato, Y., Ling, E., Turaev, D., et al. (2017). Unraveling the microbial processes of black band disease in corals through integrated genomics. Scientific Reports, 7, 40455. https://doi.org/10.1038/srep40455
+
+Sato, Y., Willis, B. L., & Bourne, D. G. (2010). Successional changes in bacterial communities during the development of black band disease on the reef coral, Montipora hispida. The ISME Journal, 4(2), 203–214. https://doi.org/10.1038/ismej.2009.103
+
+Wada, N., Iguchi, A., Urabe, Y., et al. (2023). Microbial mat compositions and localization patterns explain the virulence of black band disease in corals. npj Biofilms and Microbiomes, 9, 15. https://doi.org/10.1038/s41522-023-00381-9
+
