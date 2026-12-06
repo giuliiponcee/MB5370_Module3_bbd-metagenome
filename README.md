@@ -25,4 +25,4 @@ bbd-metagenome/
 └── minpath/                        Metabolic pathway analysis
 ```
 
-`index.Rmd` joins all six steps into one web page. Knit it to make `index.html`.
+`index.Rmd` joins all six steps into one web page. 
